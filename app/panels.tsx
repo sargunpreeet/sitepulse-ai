@@ -129,6 +129,7 @@ export function Connect({
         <input
           required
           pattern="gemini-[A-Za-z0-9._\-]+"
+          disabled={account.gemini && !values.gemini}
           value={values.model}
           onChange={(e) => set({ ...values, model: e.target.value.trim() })}
         />

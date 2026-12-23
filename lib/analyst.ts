@@ -471,7 +471,7 @@ export async function geminiAnswer(
               ],
             },
           ],
-          generationConfig: { temperature: 0.2 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
         }),
         signal: deadline,
       },

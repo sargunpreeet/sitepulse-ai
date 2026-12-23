@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { audits, plans } from "@/db/schema";
+import { audits, plans, usage } from "@/db/schema";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { inspectPage, pageSpeed, parseReport } from "@/lib/inspect";
 import { sampleAudits, urlOf, series, type Audit } from "@/lib/model";
@@ -14,11 +14,58 @@ const response = (data: unknown, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
-async function identity() {
+const guestCookie = "__Host-sitepulse";
+
+async function identity(req: Request) {
   const user = await getChatGPTUser();
   if (user) return { owner: user.userId, name: user.displayName };
   if (import.meta.env.DEV) return { owner: "local", name: "Local workspace" };
-  return null;
+  const cookie = req.headers
+    .get("cookie")
+    ?.split(";")
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith(guestCookie + "="));
+  const existing = z
+    .string()
+    .uuid()
+    .safeParse(cookie?.slice(guestCookie.length + 1));
+  const token = existing.success ? existing.data : crypto.randomUUID();
+  // Keep the browser's bearer token out of database rows.
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token),
+  );
+  const id = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return {
+    owner: "guest:" + id,
+    name: "Guest",
+    newCookie: existing.success
+      ? undefined
+      : guestCookie +
+        "=" +
+        token +
+        "; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax",
+  };
+}
+
+// A single atomic update also covers simultaneous requests from separate workers.
+async function takeQuota(scope: string, windowMs: number, limit: number) {
+  const period = Math.floor(Date.now() / windowMs);
+  const result = await getDb()
+    .insert(usage)
+    .values({ scope, period, requests: 1 })
+    .onConflictDoUpdate({
+      target: usage.scope,
+      set: {
+        period,
+        requests: sql`CASE WHEN ${usage.period} = ${period} THEN ${usage.requests} + 1 ELSE 1 END`,
+      },
+      setWhere: sql`${usage.period} < ${period} OR (${usage.period} = ${period} AND ${usage.requests} < ${limit})`,
+    })
+    .returning({ requests: usage.requests });
+  return result.length > 0;
 }
 const config = env as Cloudflare.Env & {
   GEMINI_API_KEY?: string;
@@ -34,14 +81,13 @@ const records = async (owner: string) =>
       .orderBy(desc(audits.time))
       .limit(180)
   ).map((a) => a.data);
-export async function GET() {
-  const me = await identity();
-  if (!me) return response({ error: "Sign in to load your audits." }, 401);
+export async function GET(req: Request) {
+  const me = await identity(req);
   const [data, plan] = await Promise.all([
     records(me.owner),
     getDb().select().from(plans).where(eq(plans.owner, me.owner)).get(),
   ]);
-  return response({
+  const result = response({
     data,
     plan: plan?.items || {},
     name: me.name,
@@ -49,6 +95,8 @@ export async function GET() {
     psi: !!config.PAGESPEED_API_KEY,
     model: config.GEMINI_MODEL || "gemini-3.5-flash",
   });
+  if (me.newCookie) result.headers.append("Set-Cookie", me.newCookie);
+  return result;
 }
 const payload = z.discriminatedUnion("type", [
   z.object({
@@ -84,8 +132,15 @@ const payload = z.discriminatedUnion("type", [
   }),
 ]);
 export async function POST(req: Request) {
-  const me = await identity();
-  if (!me) return response({ error: "Sign in to continue." }, 401);
+  const me = await identity(req);
+  if (me.newCookie)
+    return response(
+      {
+        error:
+          "Refresh the page to start a guest session. Allow cookies for this site to keep your audits together.",
+      },
+      401,
+    );
   if (
     !req.headers.get("content-type")?.includes("application/json") ||
     req.headers.get("sec-fetch-site") === "cross-site"
@@ -98,7 +153,20 @@ export async function POST(req: Request) {
     return response({ error: "Check the request fields and model name." }, 400);
   const body = parsed.data;
   const db = getDb();
+  if (
+    me.owner.startsWith("guest:") &&
+    !(await takeQuota("requests:" + me.owner, 60000, 30))
+  )
+    return response(
+      { error: "Please wait a minute before sending another request." },
+      429,
+    );
   if (body.type === "plan") {
+    if (JSON.stringify(body.items).length > 120000)
+      return response(
+        { error: "This action plan exceeds the storage limit." },
+        413,
+      );
     await db
       .insert(plans)
       .values({ owner: me.owner, items: body.items })
@@ -124,9 +192,21 @@ export async function POST(req: Request) {
       );
       const key = body.key || config.GEMINI_API_KEY;
       if (body.useGemini && key) {
+        const useSharedKey = !body.key;
+        if (
+          useSharedKey &&
+          (!(await takeQuota("gemini:" + me.owner, 3600000, 12)) ||
+            !(await takeQuota("gemini:all", 86400000, 120)))
+        ) {
+          return response({
+            text: localAnswer(body.question, history, other, body.messages),
+            role: "model",
+            engine: "Built-in analyst · Shared Gemini limit reached",
+          });
+        }
         const answer = await geminiAnswer(
           key,
-          body.model,
+          useSharedKey ? config.GEMINI_MODEL || "gemini-3.5-flash" : body.model,
           body.question,
           history,
           other,
@@ -169,14 +249,12 @@ export async function POST(req: Request) {
     }
     return response({ error: message }, 422);
   }
-  await db
-    .insert(audits)
-    .values({
-      owner: me.owner,
-      id: audit.id,
-      time: audit.time,
-      url: audit.url,
-      data: audit,
-    });
+  await db.insert(audits).values({
+    owner: me.owner,
+    id: audit.id,
+    time: audit.time,
+    url: audit.url,
+    data: audit,
+  });
   return response(audit);
 }

@@ -19,3 +19,9 @@ export const plans = sqliteTable("plans", {
     .$type<Record<string, string>>()
     .notNull(),
 });
+
+export const usage = sqliteTable("usage", {
+  scope: text("scope").primaryKey(),
+  period: integer("period").notNull(),
+  requests: integer("requests").notNull(),
+});
