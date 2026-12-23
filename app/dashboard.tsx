@@ -356,7 +356,7 @@ export default function Dashboard() {
       )}
       <aside>
         <div className="brand">
-          <img src="/favicon.svg" width="34" height="34" alt="" />
+          <img src="./favicon.svg" width="34" height="34" alt="" />
           <span>
             SitePulse<span className="brandAI"> AI</span>
           </span>

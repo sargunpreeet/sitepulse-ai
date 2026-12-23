@@ -15,6 +15,37 @@ const response = (data: unknown, status = 200) =>
     headers: { "Cache-Control": "private, no-store" },
   });
 const guestCookie = "__Host-sitepulse";
+const demoOrigin = "https://sargunpreeet.github.io";
+const demoHeaders = {
+  "Access-Control-Allow-Origin": demoOrigin,
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-SitePulse-Guest",
+  "Access-Control-Max-Age": "600",
+  Vary: "Origin",
+};
+
+function fromDemo(req: Request) {
+  return req.headers.get("origin") === demoOrigin;
+}
+
+export function OPTIONS(req: Request) {
+  return fromDemo(req)
+    ? new Response(null, { status: 204, headers: demoHeaders })
+    : new Response(null, {
+        status: 204,
+        headers: { Allow: "GET, HEAD, OPTIONS, POST" },
+      });
+}
+
+async function guestId(token: string) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token),
+  );
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
 async function identity(req: Request) {
   const user = await getChatGPTUser();
@@ -31,13 +62,7 @@ async function identity(req: Request) {
     .safeParse(cookie?.slice(guestCookie.length + 1));
   const token = existing.success ? existing.data : crypto.randomUUID();
   // Keep the browser's bearer token out of database rows.
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(token),
-  );
-  const id = Array.from(new Uint8Array(digest), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
+  const id = await guestId(token);
   return {
     owner: "guest:" + id,
     name: "Guest",
@@ -81,8 +106,35 @@ const records = async (owner: string) =>
       .orderBy(desc(audits.time))
       .limit(180)
   ).map((a) => a.data);
-export async function GET(req: Request) {
-  const me = await identity(req);
+type WorkspaceUser = { owner: string; name: string; newCookie?: string };
+async function workspaceRequest(
+  req: Request,
+  handle: (me: WorkspaceUser) => Promise<Response>,
+) {
+  if (!fromDemo(req)) return handle(await identity(req));
+
+  // Pages uses a separate guest namespace. Never expose a signed-in workspace
+  // to a cross-origin client, even when the browser sends a session cookie.
+  const guest = z
+    .string()
+    .uuid()
+    .safeParse(req.headers.get("x-sitepulse-guest"));
+  const result = guest.success
+    ? await handle({
+        owner: "guest:pages:" + (await guestId(guest.data)),
+        name: "Guest",
+      })
+    : response({ error: "Invalid demo session. Reload the dashboard." }, 400);
+  for (const [name, value] of Object.entries(demoHeaders))
+    result.headers.set(name, value);
+  return result;
+}
+
+export function GET(req: Request) {
+  return workspaceRequest(req, loadWorkspace);
+}
+
+async function loadWorkspace(me: WorkspaceUser) {
   const [data, plan] = await Promise.all([
     records(me.owner),
     getDb().select().from(plans).where(eq(plans.owner, me.owner)).get(),
@@ -131,8 +183,11 @@ const payload = z.discriminatedUnion("type", [
       .max(8),
   }),
 ]);
-export async function POST(req: Request) {
-  const me = await identity(req);
+export function POST(req: Request) {
+  return workspaceRequest(req, (me) => updateWorkspace(req, me));
+}
+
+async function updateWorkspace(req: Request, me: WorkspaceUser) {
   if (me.newCookie)
     return response(
       {
@@ -143,7 +198,7 @@ export async function POST(req: Request) {
     );
   if (
     !req.headers.get("content-type")?.includes("application/json") ||
-    req.headers.get("sec-fetch-site") === "cross-site"
+    (req.headers.get("sec-fetch-site") === "cross-site" && !fromDemo(req))
   )
     return response({ error: "Invalid request." }, 403);
   if (Number(req.headers.get("content-length")) > 18000000)

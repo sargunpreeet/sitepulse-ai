@@ -1,6 +1,6 @@
 # SitePulse AI
 
-**[Open the live demo](https://sitepulse-ai-insights.extraordinarycocoa33.chatgpt.site)** · No sign-in required
+**[Open the live demo](https://sargunpreeet.github.io/sitepulse-ai/)** · No sign-in required
 
 SitePulse helps developers check a website, understand changes between releases and prioritize fixes. It uses React, TypeScript, Recharts, Vinext, Cloudflare Workers, Drizzle and D1 (SQLite).
 
@@ -25,13 +25,17 @@ npm run dev -- --hostname 127.0.0.1
 
 Apply each migration once in order. Open the local address printed by the dev server, typically http://127.0.0.1:5173. On subsequent runs, use the last command. The development server uses a local workspace. Keep development bound to loopback. Database bindings are defined in `config/hosting.json`.
 
+## GitHub Pages demo
+
+The Pages build serves the same React dashboard from `/sitepulse-ai/`. The server handles website checks, stored workspaces and Gemini requests. Set `VITE_SITEPULSE_API` to the full public HTTPS endpoint ending in `/api/workspace`, then run `npm run build:pages`. Publish the contents of `out/` to the `gh-pages` branch with a `.nojekyll` file. Keep API keys on the server. For a different deployment, update the allowed demo origin in `app/api/workspace/route.ts` and the base path in `vite.pages.config.ts`.
+
 ## Data and AI
 
 - **Page checks** fetches the initial public HTML and runs 17 structural checks. Each score equals the percentage of checks passed in its category. The device selection changes the request user agent. JavaScript-heavy sites may need Lighthouse for representative results.
 - **PageSpeed** requests four Lighthouse categories for the chosen device. To use your own quota, enter a [PageSpeed key](https://developers.google.com/speed/docs/insights/v5/get-started) in Settings. JSON import accepts Lighthouse reports and PageSpeed responses up to 17 MB with all four categories. Stored reports include extracted scores, metrics and findings.
 - **Built-in analyst** uses a multinomial logistic regression classifier trained on labeled question examples plus issue matching and deterministic comparisons across saved runs. It supports common questions about priorities, metrics, score changes, devices and audit categories.
 - **Gemini** handles free-form questions. Enter a [Gemini key](https://aistudio.google.com/apikey) and an available model in Settings. The server sends the selected audit, recent history, the other device when present and recent chat turns to Google when you ask a question with Gemini enabled. Keys entered in Settings are kept in tab memory and cleared on reload. For local server defaults, set GEMINI_API_KEY, GEMINI_MODEL and PAGESPEED_API_KEY in an ignored .dev.vars file. On Sites use private runtime environment variables.
-- **Guest access** uses a 30-day secure browser cookie. Each guest sees their own audits and action plan. The hosted gateway supplies verified identity headers for signed-in users. When self-hosting, strip untrusted identity headers at the gateway.
+- **Guest access** keeps audits and action plans separate. The Pages demo stores a random guest token in browser storage for 30 days. The server-hosted dashboard uses a secure cookie and supports signed-in workspaces through verified gateway headers. When self-hosting, strip untrusted identity headers at the gateway.
 - **Usage limits** allow 12 shared-key Gemini questions per workspace per hour and 120 across the demo per UTC day. Further questions use the built-in analyst.
 - Audit history and action status live in D1. Views use the latest 180 real audits. Sample records stay separate. Monitoring runs while the tab is open and stops on refresh. Reports download as HTML and support printing to PDF.
 

@@ -22,17 +22,44 @@ import {
 } from "@/lib/model";
 import { Delta, Select } from "./visuals";
 
+let guestToken: string | undefined;
+
+// The public demo runs on a different domain from the API. Its visitors
+// get their own workspace without relying on third-party cookies.
+function demoToken(): string {
+  if (guestToken) return guestToken;
+  const key = "sitepulse-ai.guest";
+  const fresh = crypto.randomUUID();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (saved?.expires > Date.now() && typeof saved.token === "string") {
+      return (guestToken = saved.token);
+    }
+    localStorage.setItem(
+      key,
+      JSON.stringify({ token: fresh, expires: Date.now() + 30 * 86400000 }),
+    );
+  } catch {
+    // Storage-disabled browsers can still audit and chat within this tab.
+  }
+  guestToken = fresh;
+  return fresh;
+}
+
 export async function request<T>(payload?: unknown): Promise<T> {
-  const response = await fetch(
-    "/api/workspace",
-    payload
-      ? {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      : { cache: "no-store" },
-  );
+  const api = document.querySelector<HTMLMetaElement>(
+    'meta[name="sitepulse-api"]',
+  )?.content;
+  const headers = new Headers();
+  if (api) headers.set("X-SitePulse-Guest", demoToken());
+  if (payload) headers.set("Content-Type", "application/json");
+  const response = await fetch(api || "/api/workspace", {
+    method: payload ? "POST" : "GET",
+    headers,
+    body: payload ? JSON.stringify(payload) : undefined,
+    cache: "no-store",
+    credentials: api ? "omit" : "same-origin",
+  });
   const body = (await response
     .json()
     .catch(() => ({ error: "Could not read the server response." }))) as T & {
