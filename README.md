@@ -1,15 +1,25 @@
-# SitePulse AI
+![SitePulse AI — Website audits](./docs/header.svg)
 
-**[Open the live demo](https://sargunpreeet.github.io/sitepulse-ai/)** · No sign-in required
+**[Open the live demo ↗](https://sargunpreeet.github.io/sitepulse-ai/)** · [Run locally](#local-development) · [Explore the code](#project-map) · [Tests](#validation)
 
-SitePulse helps developers check a website, understand changes between releases and prioritize fixes. It uses React, TypeScript, Recharts, Vinext, Cloudflare Workers, Drizzle and D1 (SQLite).
+SitePulse helps developers find out which website checks failed, what changed between releases and what to fix first. Run a public page check or import a Lighthouse report, then track fixes across audits.
 
-### Try it
+## Try it without signing in
 
-1. Open the sample dashboard and switch between mobile and desktop.
-2. Ask the analyst “What changed since the previous audit?”
-3. Select **Run audit** to check a public page or import a Lighthouse report.
-4. Open a finding, track it in **Action plan** and export a printable report.
+1. Open the dashboard and switch between **Mobile** and **Desktop**.
+2. Select **Ask AI analyst** and ask “What should I fix first?”
+3. Open a finding, track it in **Action plan** and export a printable report.
+4. Select **Run audit** to check your own page. Run a second audit with the same device and source to compare results.
+
+## Choose an audit
+
+| Source | Input | Best for |
+| --- | --- | --- |
+| Page checks | A public URL | A quick check of 17 properties in the initial HTML |
+| PageSpeed | A public URL and available API quota | Lighthouse measurements for a mobile or desktop page |
+| Report import | Lighthouse or PageSpeed JSON | Reviewing a previous run without another network test |
+
+The React and TypeScript dashboard uses Recharts. A Cloudflare Worker handles audits and Gemini requests. Drizzle stores audit history and action plans in D1.
 
 ## Local development
 
@@ -48,6 +58,14 @@ The Pages build serves the same React dashboard from `/sitepulse-ai/`. The serve
 - `lib/analyst.ts` implements local intent inference and the server-side Gemini integration.
 - `db/schema.ts` and `drizzle/` define persistence and schema migrations.
 
-Run `npx tsc --noEmit` and `npm run build` to check the project. The app uses the bundled Inter font under the SIL Open Font License in `public/LICENSE`.
+## Validation
 
-Run npm test to check analyst questions, Lighthouse parsing, and simulated provider requests without using API quota.
+```sh
+npm test
+npx tsc --noEmit
+npm run build
+```
+
+The test suite covers analyst questions, Lighthouse parsing and simulated provider requests without using API quota.
+
+The bundled Inter font is distributed under the [SIL Open Font License](./public/LICENSE).

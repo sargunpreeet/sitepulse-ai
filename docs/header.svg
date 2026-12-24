@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="246" viewBox="0 0 1200 246" role="img" aria-label="SitePulse AI — Website audits">
+  <title>SitePulse AI — Website audits</title>
+  <defs>
+    <linearGradient id="fold" x2="0.85" y2="1"><stop stop-color="#68edec"/><stop offset=".46" stop-color="#68c7ff"/><stop offset="1" stop-color="#5568ee"/></linearGradient>
+    <clipPath id="edge"><rect width="1200" height="246" rx="19"/></clipPath>
+    <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#0a1122"/><stop offset="1" stop-color="#111933"/></linearGradient>
+    <radialGradient id="aura" cx=".84" cy=".58" r=".48"><stop stop-color="#32388c" stop-opacity=".48"/><stop offset="1" stop-color="#142043" stop-opacity="0"/></radialGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="568" x2="1200"><stop stop-color="#617bfc" stop-opacity="0"/><stop offset=".35" stop-color="#827bff"/><stop offset=".73" stop-color="#54c5ff"/><stop offset="1" stop-color="#91fff2"/></linearGradient>
+    <linearGradient id="bar" x2=".1" y2="1"><stop stop-color="#829dff"/><stop offset="1" stop-color="#5646d0" stop-opacity=".22"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#abbaff" opacity=".27"/></pattern>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1200" height="246" fill="url(#paper)"/>
+    <rect width="1200" height="246" fill="url(#aura)"/>
+    <rect x="600" width="600" height="246" fill="url(#dots)"/>
+    <g fill="none" stroke="url(#line)" stroke-linejoin="round" stroke-width="1.6"><path opacity="1" stroke-width="4" d="M610 119 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(0 0)"/>
+<path opacity="0.95" stroke-width="1.2" d="M610 122.89 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(4.22 -0.39)"/>
+<path opacity="0.89" stroke-width="1.2" d="M610 126.78 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(8.44 -0.78)"/>
+<path opacity="0.84" stroke-width="1.2" d="M610 130.67 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(12.67 -1.17)"/>
+<path opacity="0.79" stroke-width="1.2" d="M610 134.56 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(16.89 -1.56)"/>
+<path opacity="0.74" stroke-width="1.2" d="M610 138.44 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(21.11 -1.94)"/>
+<path opacity="0.68" stroke-width="1.2" d="M610 142.33 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(25.33 -2.33)"/>
+<path opacity="0.63" stroke-width="1.2" d="M610 146.22 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(29.56 -2.72)"/>
+<path opacity="0.58" stroke-width="1.2" d="M610 150.11 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(33.78 -3.11)"/>
+<path opacity="0.53" stroke-width="1.2" d="M610 154 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(38 -3.5)"/>
+<path opacity="0.47" stroke-width="1.2" d="M610 157.89 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(42.22 -3.89)"/>
+<path opacity="0.42" stroke-width="1.2" d="M610 161.78 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(46.44 -4.28)"/>
+<path opacity="0.37" stroke-width="1.2" d="M610 165.67 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(50.67 -4.67)"/>
+<path opacity="0.31" stroke-width="1.2" d="M610 169.56 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(54.89 -5.06)"/>
+<path opacity="0.26" stroke-width="1.2" d="M610 173.44 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(59.11 -5.44)"/>
+<path opacity="0.21" stroke-width="1.2" d="M610 177.33 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(63.33 -5.83)"/>
+<path opacity="0.16" stroke-width="1.2" d="M610 181.22 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(67.56 -6.22)"/>
+<path opacity="0.1" stroke-width="1.2" d="M610 185.11 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(71.78 -6.61)"/>
+<path opacity="0.05" stroke-width="1.2" d="M610 189 H746 l28 -28 32 55 57 -129 57 185 45 -110 27 40 20 -13 H1220" transform="translate(76 -7)"/></g>
+    <svg width="36" height="36" x="58" y="63" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#6247ed"/><path d="M6 21h7l4-12 6 22 4-13 2 3h5" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+
+    <text x="111" y="89" font-family="Consolas,monospace" fill="#a1e7fe" font-size="22" font-weight="bold" letter-spacing="3.2">WEBSITE AUDITS</text>
+    <text x="54" y="172" font-family="Arial,Helvetica,sans-serif" font-size="71" letter-spacing="-3.2" fill="#f5f8ff" font-weight="700">SitePulse AI</text>
+  </g>
+</svg>
