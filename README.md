@@ -4,6 +4,10 @@
 
 SitePulse helps developers find out which website checks failed, what changed between releases and what to fix first. Run a public page check or import a Lighthouse report, then track fixes across audits.
 
+[![Sample mobile audit over 30 days. The latest scores are 86 for performance, 94 for accessibility, 90 for best practices and 98 for SEO.](./docs/mobile-audit.svg)](https://sargunpreeet.github.io/sitepulse-ai/)
+
+The chart shows [sample audits](./lib/model.ts) on mobile. Each line uses its own scale to show how that score changed over 30 days.
+
 ## Try it without signing in
 
 1. Open the dashboard and switch between **Mobile** and **Desktop**.
